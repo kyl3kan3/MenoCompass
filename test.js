@@ -55,7 +55,9 @@ function seed(){
 
 (async()=>{
   await new Promise(r=>server.listen(8099, r));
-  const browser = await chromium.launch({executablePath:'/opt/pw-browsers/chromium', args:['--no-sandbox']});
+  const bundled = '/opt/pw-browsers/chromium';
+  const executablePath = process.env.CHROMIUM || (fs.existsSync(bundled) ? bundled : undefined);
+  const browser = await chromium.launch({executablePath});
   const ctx = await browser.newContext({viewport:{width:390,height:844}, deviceScaleFactor:2});
   const page = await ctx.newPage();
   page.on('console', m=>{ if(m.type()==='error') errors.push(m.text()); });
