@@ -24,6 +24,16 @@ def read(p):
 
 os.makedirs(DIST, exist_ok=True)
 
+# Flat checkouts keep the inputs and icon files beside build.py.
+# The documented src/ layout already has generated icons under dist/icons/.
+if not os.path.isdir(SRC):
+    SRC = ROOT
+    icon_dir = os.path.join(DIST, 'icons')
+    os.makedirs(icon_dir, exist_ok=True)
+    for name in ('icon-192.png', 'icon-512.png', 'maskable-512.png',
+                 'apple-touch-icon.png', 'favicon-64.png'):
+        shutil.copyfile(os.path.join(ROOT, name), os.path.join(icon_dir, name))
+
 css = read('styles.css')
 js = '\n\n'.join('/* ==== ' + n + ' ==== */\n' + read(n) for n in JS_ORDER)
 

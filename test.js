@@ -544,12 +544,15 @@ function seed(){
     return !!r;
   });
   check('service worker registered', swReg);
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', undefined, { timeout: 10000 });
   const offline = await page.evaluate(async()=>{
-    const c = await caches.open('meno-compass-v1');
-    const k = await c.keys();
-    return k.length;
+    // Do not create a cache just to inspect it. Check the complete offline shell.
+    const assets = ['./', './index.html', './manifest.webmanifest',
+      './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png'];
+    const entries = await Promise.all(assets.map(asset => caches.match(asset)));
+    return entries.filter(response => response && response.ok).length;
   });
-  check('assets precached', offline>=2, 'cached='+offline);
+  check('assets precached', offline===6, 'cached='+offline);
   // offline reload
   await ctx.setOffline(true);
   await page.reload({waitUntil:'domcontentloaded'}).catch(()=>{});
